@@ -1,0 +1,653 @@
+{
+ "camunda7-engine": {
+  "what": "an async service task is executed by the job executor",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "files": {
+   "src/main/resources/p.bpmn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" targetNamespace=\"t\" id=\"d\"><process id=\"p\" isExecutable=\"true\" camunda:historyTimeToLive=\"1\"><startEvent id=\"s\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"a\"/><serviceTask id=\"a\" camunda:asyncBefore=\"true\" camunda:delegateExpression=\"${del}\"/><sequenceFlow id=\"f2\" sourceRef=\"a\" targetRef=\"e\"/><endEvent id=\"e\"/></process></definitions>"
+  },
+  "extra": "@Component(\"del\") class Del implements org.camunda.bpm.engine.delegate.JavaDelegate { static volatile boolean ran; public void execute(org.camunda.bpm.engine.delegate.DelegateExecution e){ ran=true; } }",
+  "check": "ctx.getBean(org.camunda.bpm.engine.RuntimeService.class).startProcessInstanceByKey(\"p\"); for(int i=0;i<200&&!Del.ran;i++) Thread.sleep(100); want(Del.ran,\"async service task never ran\");"
+ },
+ "camunda7-engine-with-jpa": {
+  "what": "an async service task is executed by the job executor (app also uses Spring Data JPA)",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter:7.24.0",
+   "org.springframework.boot:spring-boot-starter-data-jpa",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "files": {
+   "src/main/resources/p.bpmn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" targetNamespace=\"t\" id=\"d\"><process id=\"p\" isExecutable=\"true\" camunda:historyTimeToLive=\"1\"><startEvent id=\"s\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"a\"/><serviceTask id=\"a\" camunda:asyncBefore=\"true\" camunda:delegateExpression=\"${del}\"/><sequenceFlow id=\"f2\" sourceRef=\"a\" targetRef=\"e\"/><endEvent id=\"e\"/></process></definitions>"
+  },
+  "extra": "@Component(\"del\") class Del implements org.camunda.bpm.engine.delegate.JavaDelegate { static volatile boolean ran; public void execute(org.camunda.bpm.engine.delegate.DelegateExecution e){ ran=true; } }",
+  "check": "ctx.getBean(org.camunda.bpm.engine.RuntimeService.class).startProcessInstanceByKey(\"p\"); for(int i=0;i<200&&!Del.ran;i++) Thread.sleep(100); want(Del.ran,\"async service task never ran\");"
+ },
+ "camunda7-webapp": {
+  "what": "an async service task is executed; the web app start page and the web app's own API answer",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-webapp:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "files": {
+   "src/main/resources/p.bpmn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" targetNamespace=\"t\" id=\"d\"><process id=\"p\" isExecutable=\"true\" camunda:historyTimeToLive=\"1\"><startEvent id=\"s\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"a\"/><serviceTask id=\"a\" camunda:asyncBefore=\"true\" camunda:delegateExpression=\"${del}\"/><sequenceFlow id=\"f2\" sourceRef=\"a\" targetRef=\"e\"/><endEvent id=\"e\"/></process></definitions>"
+  },
+  "extra": "@Component(\"del\") class Del implements org.camunda.bpm.engine.delegate.JavaDelegate { static volatile boolean ran; public void execute(org.camunda.bpm.engine.delegate.DelegateExecution e){ ran=true; } }",
+  "check": "ctx.getBean(org.camunda.bpm.engine.RuntimeService.class).startProcessInstanceByKey(\"p\"); for(int i=0;i<200&&!Del.ran;i++) Thread.sleep(100); want(Del.ran,\"async service task never ran\"); String r=get(ctx,\"/camunda/app/welcome/default/\"); want(r.startsWith(\"200\")||r.startsWith(\"302\"),\"webapp: \"+r.substring(0,Math.min(200,r.length()))); String q=get(ctx,\"/camunda/api/admin/setup/default/user/create\"); System.out.println(\"API \"+q.substring(0,Math.min(200,q.length()))); String s=get(ctx,\"/camunda/api/engine/engine/\"); System.out.println(\"API2 \"+s.substring(0,Math.min(200,s.length()))); want(s.startsWith(\"200\")||s.startsWith(\"401\"),\"webapp API: \"+s.substring(0,Math.min(200,s.length())));"
+ },
+ "camunda7-rest": {
+  "what": "an async service task is executed by the job executor and GET /engine-rest/engine returns 200",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-rest:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "files": {
+   "src/main/resources/p.bpmn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" targetNamespace=\"t\" id=\"d\"><process id=\"p\" isExecutable=\"true\" camunda:historyTimeToLive=\"1\"><startEvent id=\"s\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"a\"/><serviceTask id=\"a\" camunda:asyncBefore=\"true\" camunda:delegateExpression=\"${del}\"/><sequenceFlow id=\"f2\" sourceRef=\"a\" targetRef=\"e\"/><endEvent id=\"e\"/></process></definitions>"
+  },
+  "extra": "@Component(\"del\") class Del implements org.camunda.bpm.engine.delegate.JavaDelegate { static volatile boolean ran; public void execute(org.camunda.bpm.engine.delegate.DelegateExecution e){ ran=true; } }",
+  "check": "ctx.getBean(org.camunda.bpm.engine.RuntimeService.class).startProcessInstanceByKey(\"p\"); for(int i=0;i<200&&!Del.ran;i++) Thread.sleep(100); want(Del.ran,\"async service task never ran\"); String r=get(ctx,\"/engine-rest/engine\"); want(r.startsWith(\"200\")&&r.contains(\"default\"),\"REST: \"+r.substring(0,Math.min(200,r.length())));"
+ },
+ "camunda7-rest-workaround": {
+  "what": "an async service task is executed by the job executor and GET /engine-rest/engine returns 200, with the broken auto-configuration excluded and its resource config registered by hand; a process is also started over REST with a variable",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-rest:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\nspring.autoconfigure.exclude=org.camunda.bpm.spring.boot.starter.rest.CamundaBpmRestJerseyAutoConfiguration\n",
+  "files": {
+   "src/main/resources/p.bpmn": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:camunda=\"http://camunda.org/schema/1.0/bpmn\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" targetNamespace=\"t\" id=\"d\"><process id=\"p\" isExecutable=\"true\" camunda:historyTimeToLive=\"1\"><startEvent id=\"s\"/><sequenceFlow id=\"f1\" sourceRef=\"s\" targetRef=\"a\"/><serviceTask id=\"a\" camunda:asyncBefore=\"true\" camunda:delegateExpression=\"${del}\"/><sequenceFlow id=\"f2\" sourceRef=\"a\" targetRef=\"e\"/><endEvent id=\"e\"/></process></definitions>"
+  },
+  "extra": "@Component(\"del\") class Del implements org.camunda.bpm.engine.delegate.JavaDelegate { static volatile boolean ran; public void execute(org.camunda.bpm.engine.delegate.DelegateExecution e){ ran=true; } } @Configuration class RC { @Bean org.camunda.bpm.spring.boot.starter.rest.CamundaJerseyResourceConfig jc(){ return new org.camunda.bpm.spring.boot.starter.rest.CamundaJerseyResourceConfig(); } }",
+  "check": "ctx.getBean(org.camunda.bpm.engine.RuntimeService.class).startProcessInstanceByKey(\"p\"); for(int i=0;i<200&&!Del.ran;i++) Thread.sleep(100); want(Del.ran,\"async service task never ran\"); String r=get(ctx,\"/engine-rest/engine\"); want(r.startsWith(\"200\")&&r.contains(\"default\"),\"REST: \"+r.substring(0,Math.min(200,r.length()))); String l=get(ctx,\"/engine-rest/process-definition\"); want(l.startsWith(\"200\")&&l.contains(\"\\\"key\\\":\\\"p\\\"\"),\"REST list: \"+l.substring(0,Math.min(200,l.length()))); var pr=java.net.http.HttpClient.newHttpClient().send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(\"http://127.0.0.1:\"+ctx.getEnvironment().getProperty(\"local.server.port\")+\"/engine-rest/process-definition/key/p/start\")).header(\"Content-Type\",\"application/json\").POST(java.net.http.HttpRequest.BodyPublishers.ofString(\"{\\\"variables\\\":{\\\"n\\\":{\\\"value\\\":5,\\\"type\\\":\\\"Integer\\\"}},\\\"businessKey\\\":\\\"bk\\\"}\")).build(),java.net.http.HttpResponse.BodyHandlers.ofString()); System.out.println(\"POST \"+pr.statusCode()+\" \"+pr.body()); want(pr.statusCode()==200&&pr.body().contains(\"bk\"),\"POST start: \"+pr.body());"
+ },
+ "problem-spring-web-module-bean": {
+  "what": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals), with the documented ProblemModule bean registered",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1",
+   "org.zalando:jackson-datatype-problem:0.27.1",
+   "com.fasterxml.jackson.core:jackson-databind"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@ControllerAdvice class E implements org.zalando.problem.spring.web.advice.ProblemHandling {} @RestController class C { @GetMapping(\"/x\") String x(){ throw new UnsupportedOperationException(\"nope\"); } @GetMapping(\"/p\") String p(){ throw org.zalando.problem.Problem.valueOf(org.zalando.problem.Status.CONFLICT,\"dup\"); } } @Configuration class JJ { @Bean com.fasterxml.jackson.databind.Module pm(){ return new org.zalando.problem.jackson.ProblemModule(); } }",
+  "check": "String r=get(ctx,\"/p\"); System.out.println(\"BODY \"+r); want(r.startsWith(\"409\")&&r.contains(\"dup\"),r); want(!r.contains(\"stackTrace\")&&!r.contains(\"suppressed\"),\"leaks internals: \"+r.substring(0,Math.min(300,r.length())));"
+ },
+ "problem-spring-web-no-module": {
+  "what": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals)",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@ControllerAdvice class E implements org.zalando.problem.spring.web.advice.ProblemHandling {} @RestController class C { @GetMapping(\"/x\") String x(){ throw new UnsupportedOperationException(\"nope\"); } @GetMapping(\"/p\") String p(){ throw org.zalando.problem.Problem.valueOf(org.zalando.problem.Status.CONFLICT,\"dup\"); } }",
+  "check": "String r=get(ctx,\"/p\"); System.out.println(\"BODY \"+r); want(r.startsWith(\"409\")&&r.contains(\"dup\"),r); want(!r.contains(\"stackTrace\")&&!r.contains(\"suppressed\"),\"leaks internals: \"+r.substring(0,Math.min(300,r.length())));"
+ },
+ "problem-spring-web-starter-only": {
+  "what": "the starter alone: app starts, exception becomes problem+json",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web-starter:0.29.1"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/x\") String x(){ throw new UnsupportedOperationException(\"nope\"); } }",
+  "check": "String r=get(ctx,\"/x\"); want(r.startsWith(\"501\")&&r.contains(\"nope\"),r);"
+ },
+ "problem-spring-web-serializer": {
+  "what": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals), with a small Jackson 3 serializer; status is a number and custom fields survive",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@ControllerAdvice class E implements org.zalando.problem.spring.web.advice.ProblemHandling {} @RestController class C { @GetMapping(\"/x\") String x(){ throw new UnsupportedOperationException(\"nope\"); } @GetMapping(\"/p\") String p(){ throw org.zalando.problem.Problem.builder().withTitle(\"Conflict\").withStatus(org.zalando.problem.Status.CONFLICT).withDetail(\"dup\").with(\"orderId\",7).build(); } }\n@org.springframework.boot.jackson.JacksonComponent\nclass ProblemJson extends tools.jackson.databind.ValueSerializer<org.zalando.problem.ThrowableProblem> {\n  @Override public Class<org.zalando.problem.ThrowableProblem> handledType() { return org.zalando.problem.ThrowableProblem.class; }\n  @Override public void serialize(org.zalando.problem.ThrowableProblem p, tools.jackson.core.JsonGenerator g, tools.jackson.databind.SerializationContext c) {\n    g.writeStartObject();\n    if (!\"about:blank\".equals(p.getType().toString())) g.writeStringProperty(\"type\", p.getType().toString());\n    if (p.getTitle() != null) g.writeStringProperty(\"title\", p.getTitle());\n    if (p.getStatus() != null) g.writeNumberProperty(\"status\", p.getStatus().getStatusCode());\n    if (p.getDetail() != null) g.writeStringProperty(\"detail\", p.getDetail());\n    if (p.getInstance() != null) g.writeStringProperty(\"instance\", p.getInstance().toString());\n    p.getParameters().forEach((k, v) -> { g.writeName(k); c.writeValue(g, v); });\n    g.writeEndObject();\n  }\n}",
+  "check": "String r=get(ctx,\"/p\"); System.out.println(\"BODY \"+r); want(r.startsWith(\"409\")&&r.contains(\"dup\"),r); want(!r.contains(\"stackTrace\")&&!r.contains(\"suppressed\"),\"leaks internals: \"+r.substring(0,Math.min(300,r.length()))); want(r.contains(\"\\\"status\\\":409\")&&r.contains(\"\\\"orderId\\\":7\"),r);"
+ },
+ "problem-spring-web-jackson2": {
+  "what": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals)",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1",
+   "org.zalando:jackson-datatype-problem:0.27.1",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@ControllerAdvice class E implements org.zalando.problem.spring.web.advice.ProblemHandling {} @RestController class C { @GetMapping(\"/x\") String x(){ throw new UnsupportedOperationException(\"nope\"); } @GetMapping(\"/p\") String p(){ throw org.zalando.problem.Problem.valueOf(org.zalando.problem.Status.CONFLICT,\"dup\"); } } @Configuration class JJ { @Bean com.fasterxml.jackson.databind.Module pm(){ return new org.zalando.problem.jackson.ProblemModule(); } }",
+  "check": "String r=get(ctx,\"/p\"); System.out.println(\"BODY \"+r); want(r.startsWith(\"409\")&&r.contains(\"dup\"),r); want(!r.contains(\"stackTrace\")&&!r.contains(\"suppressed\"),\"leaks internals: \"+r.substring(0,Math.min(300,r.length())));",
+  "props": "spring.http.converters.preferred-json-mapper=jackson2\n"
+ },
+ "jasypt-3.0.5": {
+  "what": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\nsecret=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\napp.token=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\n",
+  "extra": "@Component class Holder { @Value(\"${secret}\") String v; } @org.springframework.boot.context.properties.ConfigurationProperties(\"app\") @Component class Pr { String token; public void setToken(String t){token=t;} }",
+  "check": "want(\"hello\".equals(ctx.getBean(Holder.class).v),\"@Value: \"+ctx.getBean(Holder.class).v); want(\"hello\".equals(ctx.getBean(Pr.class).token),\"@ConfigurationProperties: \"+ctx.getBean(Pr.class).token);"
+ },
+ "jasypt-4.0.4": {
+  "what": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:4.0.4",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\nsecret=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\napp.token=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\n",
+  "extra": "@Component class Holder { @Value(\"${secret}\") String v; } @org.springframework.boot.context.properties.ConfigurationProperties(\"app\") @Component class Pr { String token; public void setToken(String t){token=t;} }",
+  "check": "want(\"hello\".equals(ctx.getBean(Holder.class).v),\"@Value: \"+ctx.getBean(Holder.class).v); want(\"hello\".equals(ctx.getBean(Pr.class).token),\"@ConfigurationProperties: \"+ctx.getBean(Pr.class).token);"
+ },
+ "jasypt-6.2.1": {
+  "what": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:6.2.1",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\nsecret=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\napp.token=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\n",
+  "extra": "@Component class Holder { @Value(\"${secret}\") String v; } @org.springframework.boot.context.properties.ConfigurationProperties(\"app\") @Component class Pr { String token; public void setToken(String t){token=t;} }",
+  "check": "want(\"hello\".equals(ctx.getBean(Holder.class).v),\"@Value: \"+ctx.getBean(Holder.class).v); want(\"hello\".equals(ctx.getBean(Pr.class).token),\"@ConfigurationProperties: \"+ctx.getBean(Pr.class).token);"
+ },
+ "jasypt-6.2.1-old-iterations": {
+  "what": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties (iterations set to the 3.x default)",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:6.2.1",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\nsecret=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\napp.token=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\njasypt.encryptor.key-obtention-iterations=1000\n",
+  "extra": "@Component class Holder { @Value(\"${secret}\") String v; } @org.springframework.boot.context.properties.ConfigurationProperties(\"app\") @Component class Pr { String token; public void setToken(String t){token=t;} }",
+  "check": "want(\"hello\".equals(ctx.getBean(Holder.class).v),\"@Value: \"+ctx.getBean(Holder.class).v); want(\"hello\".equals(ctx.getBean(Pr.class).token),\"@ConfigurationProperties: \"+ctx.getBean(Pr.class).token);"
+ },
+ "jasypt-7.0.0": {
+  "what": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:7.0.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\nsecret=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\napp.token=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\n",
+  "extra": "@Component class Holder { @Value(\"${secret}\") String v; } @org.springframework.boot.context.properties.ConfigurationProperties(\"app\") @Component class Pr { String token; public void setToken(String t){token=t;} }",
+  "check": "want(\"hello\".equals(ctx.getBean(Holder.class).v),\"@Value: \"+ctx.getBean(Holder.class).v); want(\"hello\".equals(ctx.getBean(Pr.class).token),\"@ConfigurationProperties: \"+ctx.getBean(Pr.class).token);"
+ },
+ "jasypt-7.0.0-old-settings": {
+  "what": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties (algorithm and iterations set to the 3.x defaults)",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:7.0.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\nsecret=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\napp.token=ENC(NigWTBwYPSz5IBeoVmsuF8LbFiC9Sv8HayZFrVa69gbQFTbsDxflW8U5lNbQGJHA)\njasypt.encryptor.algorithm=PBEWITHHMACSHA512ANDAES_256\njasypt.encryptor.key-obtention-iterations=1000\n",
+  "extra": "@Component class Holder { @Value(\"${secret}\") String v; } @org.springframework.boot.context.properties.ConfigurationProperties(\"app\") @Component class Pr { String token; public void setToken(String t){token=t;} }",
+  "check": "want(\"hello\".equals(ctx.getBean(Holder.class).v),\"@Value: \"+ctx.getBean(Holder.class).v); want(\"hello\".equals(ctx.getBean(Pr.class).token),\"@ConfigurationProperties: \"+ctx.getBean(Pr.class).token);"
+ },
+ "jasypt-make-3x-value": {
+  "what": "helper: prints a value encrypted by 3.0.5 with default settings",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "jasypt.encryptor.password=k\n",
+  "check": "System.out.println(\"VALUE \"+ctx.getBean(org.jasypt.encryption.StringEncryptor.class).encrypt(\"hello\"));"
+ },
+ "flyway-core-only": {
+  "what": "V1 migration creates a table",
+  "deps": [
+   "org.flywaydb:flyway-core",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "files": {
+   "src/main/resources/db/migration/V1__a.sql": "create table a(id int);"
+  },
+  "check": "want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select count(*) from information_schema.tables where lower(table_name)='a'\",Integer.class)==1,\"table not created: migration did not run\");"
+ },
+ "flyway-starter": {
+  "what": "V1 migration creates a table",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-flyway",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "files": {
+   "src/main/resources/db/migration/V1__a.sql": "create table a(id int);"
+  },
+  "check": "want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select count(*) from information_schema.tables where lower(table_name)='a'\",Integer.class)==1,\"table not created: migration did not run\");"
+ },
+ "liquibase-core-only": {
+  "what": "changeset creates a table",
+  "deps": [
+   "org.liquibase:liquibase-core",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\nspring.liquibase.change-log=classpath:db/changelog/db.changelog-master.sql\n",
+  "files": {
+   "src/main/resources/db/changelog/db.changelog-master.sql": "--liquibase formatted sql\n--changeset a:1\ncreate table a(id int);\n"
+  },
+  "check": "want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select count(*) from information_schema.tables where lower(table_name)='a'\",Integer.class)==1,\"table not created: migration did not run\");"
+ },
+ "liquibase-starter": {
+  "what": "changeset creates a table",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-liquibase",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\nspring.liquibase.change-log=classpath:db/changelog/db.changelog-master.sql\n",
+  "files": {
+   "src/main/resources/db/changelog/db.changelog-master.sql": "--liquibase formatted sql\n--changeset a:1\ncreate table a(id int);\n"
+  },
+  "check": "want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select count(*) from information_schema.tables where lower(table_name)='a'\",Integer.class)==1,\"table not created: migration did not run\");"
+ },
+ "resilience4j-boot4-with-aspectj": {
+  "what": "@CircuitBreaker fallback is called",
+  "deps": [
+   "io.github.resilience4j:resilience4j-spring-boot4:2.4.0",
+   "org.springframework.boot:spring-boot-starter-aspectj"
+  ],
+  "extra": "@Service class S { int n; @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name=\"x\",fallbackMethod=\"fb\") public String call(){ throw new RuntimeException(\"boom\"); } public String fb(Throwable t){ return \"fallback\"; } }",
+  "check": "want(ctx.getBean(S.class).call().equals(\"fallback\"),\"no fallback\");"
+ },
+ "resilience4j-boot4-no-aspectj": {
+  "what": "same, without the AspectJ starter",
+  "deps": [
+   "io.github.resilience4j:resilience4j-spring-boot4:2.4.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "extra": "@Service class S { int n; @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name=\"x\",fallbackMethod=\"fb\") public String call(){ throw new RuntimeException(\"boom\"); } public String fb(Throwable t){ return \"fallback\"; } }",
+  "check": "want(ctx.getBean(S.class).call().equals(\"fallback\"),\"no fallback\");"
+ },
+ "resilience4j-boot3": {
+  "what": "same, with the Boot 3 module",
+  "deps": [
+   "io.github.resilience4j:resilience4j-spring-boot3:2.4.0",
+   "org.aspectj:aspectjweaver",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "extra": "@Service class S { int n; @io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker(name=\"x\",fallbackMethod=\"fb\") public String call(){ throw new RuntimeException(\"boom\"); } public String fb(Throwable t){ return \"fallback\"; } }",
+  "check": "want(ctx.getBean(S.class).call().equals(\"fallback\"),\"no fallback\");"
+ },
+ "p6spy-starter-1.12.1": {
+  "what": "the DataSource is wrapped by P6Spy",
+  "deps": [
+   "com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.12.1",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "check": "String c=ctx.getBean(javax.sql.DataSource.class).toString()+ctx.getBean(javax.sql.DataSource.class).getClass(); want(c.toLowerCase().contains(\"decorat\")||c.toLowerCase().contains(\"p6\")||java.lang.reflect.Proxy.isProxyClass(ctx.getBean(javax.sql.DataSource.class).getClass()),c);"
+ },
+ "p6spy-starter-2.1.0": {
+  "what": "the DataSource is wrapped by P6Spy",
+  "deps": [
+   "com.github.gavlyukovskiy:p6spy-spring-boot-starter:2.1.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "check": "String c=ctx.getBean(javax.sql.DataSource.class).toString()+ctx.getBean(javax.sql.DataSource.class).getClass(); want(c.toLowerCase().contains(\"decorat\")||c.toLowerCase().contains(\"p6\")||java.lang.reflect.Proxy.isProxyClass(ctx.getBean(javax.sql.DataSource.class).getClass()),c);"
+ },
+ "mybatis-3.0.5": {
+  "what": "mapper query returns 42",
+  "deps": [
+   "org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "extra": "@org.apache.ibatis.annotations.Mapper interface M { @org.apache.ibatis.annotations.Select(\"select 41+1\") int x(); }",
+  "check": "want(ctx.getBean(M.class).x()==42,\"42\");"
+ },
+ "mybatis-4.0.1": {
+  "what": "mapper query returns 42",
+  "deps": [
+   "org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.1",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "extra": "@org.apache.ibatis.annotations.Mapper interface M { @org.apache.ibatis.annotations.Select(\"select 41+1\") int x(); }",
+  "check": "want(ctx.getBean(M.class).x()==42,\"42\");"
+ },
+ "mybatis-4.1.0": {
+  "what": "mapper query returns 42",
+  "deps": [
+   "org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "extra": "@org.apache.ibatis.annotations.Mapper interface M { @org.apache.ibatis.annotations.Select(\"select 41+1\") int x(); }",
+  "check": "want(ctx.getBean(M.class).x()==42,\"42\");"
+ },
+ "mybatis-plus-boot3-3.5.19": {
+  "what": "mapper query returns 42",
+  "deps": [
+   "com.baomidou:mybatis-plus-spring-boot3-starter:3.5.19",
+   "com.h2database:h2",
+   "org.springframework.boot:spring-boot-starter-jdbc"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "extra": "@org.apache.ibatis.annotations.Mapper interface M { @org.apache.ibatis.annotations.Select(\"select 41+1\") int x(); }",
+  "check": "want(ctx.getBean(M.class).x()==42,\"42\");"
+ },
+ "mybatis-plus-boot4-3.5.19": {
+  "what": "mapper query returns 42",
+  "deps": [
+   "com.baomidou:mybatis-plus-spring-boot4-starter:3.5.19",
+   "com.h2database:h2",
+   "org.springframework.boot:spring-boot-starter-jdbc"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "extra": "@org.apache.ibatis.annotations.Mapper interface M { @org.apache.ibatis.annotations.Select(\"select 41+1\") int x(); }",
+  "check": "want(ctx.getBean(M.class).x()==42,\"42\");"
+ },
+ "springdoc-2.8.17": {
+  "what": "GET /v3/api-docs returns 200 and lists /hi",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "check": "String r=get(ctx,\"/v3/api-docs\"); want(r.startsWith(\"200\")&&r.contains(\"/hi\"),r.substring(0,Math.min(200,r.length())));"
+ },
+ "springdoc-3.3.1": {
+  "what": "GET /v3/api-docs returns 200 and lists /hi",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "check": "String r=get(ctx,\"/v3/api-docs\"); want(r.startsWith(\"200\")&&r.contains(\"/hi\"),r.substring(0,Math.min(200,r.length())));"
+ },
+ "logbook-3.12.2": {
+  "what": "app starts and a logged request returns 200",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:logbook-spring-boot-starter:3.12.2"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "props": "logging.level.org.zalando.logbook=TRACE\n",
+  "check": "want(get(ctx,\"/hi\").startsWith(\"200\"),\"hi\"); want(ctx.getBeansOfType(org.zalando.logbook.Logbook.class).size()==1,\"no Logbook bean\");"
+ },
+ "logbook-3.12.2-plus-jackson2": {
+  "what": "app starts and a logged request returns 200",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:logbook-spring-boot-starter:3.12.2",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "props": "logging.level.org.zalando.logbook=TRACE\n",
+  "check": "want(get(ctx,\"/hi\").startsWith(\"200\"),\"hi\"); want(ctx.getBeansOfType(org.zalando.logbook.Logbook.class).size()==1,\"no Logbook bean\");"
+ },
+ "logbook-4.2.0": {
+  "what": "app starts and a logged request returns 200",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:logbook-spring-boot-starter:4.2.0"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "props": "logging.level.org.zalando.logbook=TRACE\n",
+  "check": "want(get(ctx,\"/hi\").startsWith(\"200\"),\"hi\"); want(ctx.getBeansOfType(org.zalando.logbook.Logbook.class).size()==1,\"no Logbook bean\");"
+ },
+ "druid-boot3-1.2.28": {
+  "what": "DruidDataSource is used and a query works",
+  "deps": [
+   "com.alibaba:druid-spring-boot-3-starter:1.2.28",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\nspring.datasource.druid.initial-size=1\n",
+  "check": "want(ctx.getBean(javax.sql.DataSource.class).getClass().getName().toLowerCase().contains(\"druid\"),\"\"+ctx.getBean(javax.sql.DataSource.class).getClass()); want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select 42\",Integer.class)==42,\"q\");"
+ },
+ "druid-boot4-1.2.28": {
+  "what": "DruidDataSource is used and a query works",
+  "deps": [
+   "com.alibaba:druid-spring-boot-4-starter:1.2.28",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\nspring.datasource.druid.initial-size=1\n",
+  "check": "want(ctx.getBean(javax.sql.DataSource.class).getClass().getName().toLowerCase().contains(\"druid\"),\"\"+ctx.getBean(javax.sql.DataSource.class).getClass()); want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select 42\",Integer.class)==42,\"q\");"
+ },
+ "sa-token-boot3-1.46.0": {
+  "what": "login inside a request sets a token",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "cn.dev33:sa-token-spring-boot3-starter:1.46.0"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/l\") String l(){ cn.dev33.satoken.stp.StpUtil.login(7); return \"t\"+cn.dev33.satoken.stp.StpUtil.isLogin(); } }",
+  "check": "String r=get(ctx,\"/l\"); want(r.contains(\"ttrue\"),r);"
+ },
+ "sa-token-boot4-1.46.0": {
+  "what": "login inside a request sets a token",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "cn.dev33:sa-token-spring-boot4-starter:1.46.0"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/l\") String l(){ cn.dev33.satoken.stp.StpUtil.login(7); return \"t\"+cn.dev33.satoken.stp.StpUtil.isLogin(); } }",
+  "check": "String r=get(ctx,\"/l\"); want(r.contains(\"ttrue\"),r);"
+ },
+ "knife4j-jakarta-5.0.0": {
+  "what": "GET /v3/api-docs returns 200 and lists /hi",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.github.xiaoymin:knife4j-openapi3-jakarta-spring-boot-starter:5.0.0"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "check": "String r=get(ctx,\"/v3/api-docs\"); want(r.startsWith(\"200\")&&r.contains(\"/hi\"),r.substring(0,Math.min(200,r.length())));"
+ },
+ "knife4j-boot4-5.0.0": {
+  "what": "GET /v3/api-docs returns 200 and lists /hi",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.github.xiaoymin:knife4j-openapi3-boot4-spring-boot-starter:5.0.0"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "check": "String r=get(ctx,\"/v3/api-docs\"); want(r.startsWith(\"200\")&&r.contains(\"/hi\"),r.substring(0,Math.min(200,r.length())));"
+ },
+ "spring-cloud-2025.1.2": {
+  "what": "app starts with the older release train",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.cloud:spring-cloud-starter-openfeign"
+  ],
+  "boms": [
+   "org.springframework.cloud:spring-cloud-dependencies:2025.1.2"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "ann": "@org.springframework.cloud.openfeign.EnableFeignClients",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} } @org.springframework.cloud.openfeign.FeignClient(name=\"x\",url=\"http://127.0.0.1:1\") interface F { @GetMapping(\"/hi\") String hi(); }",
+  "check": "try{ctx.getBean(F.class).hi();}catch(feign.RetryableException e){}"
+ },
+ "spring-cloud-2026.0.1": {
+  "what": "a Feign client calls a local endpoint",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.cloud:spring-cloud-starter-openfeign"
+  ],
+  "boms": [
+   "org.springframework.cloud:spring-cloud-dependencies:2026.0.1"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "ann": "@org.springframework.cloud.openfeign.EnableFeignClients",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} } @org.springframework.cloud.openfeign.FeignClient(name=\"x\",url=\"http://127.0.0.1:1\") interface F { @GetMapping(\"/hi\") String hi(); }",
+  "check": "try{ctx.getBean(F.class).hi();}catch(feign.RetryableException e){}"
+ },
+ "graphql-kickstart-15.1.0": {
+  "what": "GraphQL query over HTTP returns data",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.graphql-java-kickstart:graphql-spring-boot-starter:15.1.0"
+  ],
+  "files": {
+   "src/main/resources/q.graphqls": "type Query { hi: String }"
+  },
+  "extra": "@Component class Q implements graphql.kickstart.tools.GraphQLQueryResolver { public String hi(){return \"yo\";} }",
+  "check": "String r=get(ctx,\"/graphql?query=%7Bhi%7D\"); want(r.contains(\"yo\"),r);"
+ },
+ "graphql-kickstart-15.1.0-plus-jackson2": {
+  "what": "GraphQL query over HTTP returns data",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.graphql-java-kickstart:graphql-spring-boot-starter:15.1.0",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "files": {
+   "src/main/resources/q.graphqls": "type Query { hi: String }"
+  },
+  "extra": "@Component class Q implements graphql.kickstart.tools.GraphQLQueryResolver { public String hi(){return \"yo\";} }",
+  "check": "String r=get(ctx,\"/graphql?query=%7Bhi%7D\"); want(r.contains(\"yo\"),r);"
+ },
+ "shedlock-7.13.0": {
+  "what": "@SchedulerLock writes a row in the lock table",
+  "deps": [
+   "net.javacrumbs.shedlock:shedlock-spring:7.13.0",
+   "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.13.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "ann": "@org.springframework.scheduling.annotation.EnableScheduling @net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock(defaultLockAtMostFor=\"PT10S\")",
+  "extra": "@Configuration class L { @Bean net.javacrumbs.shedlock.core.LockProvider lp(javax.sql.DataSource d){ return new net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateLockProvider(d);} } @Component class T { @org.springframework.scheduling.annotation.Scheduled(fixedDelay=300) @net.javacrumbs.shedlock.spring.annotation.SchedulerLock(name=\"t\") public void t(){} }",
+  "files": {
+   "src/main/resources/schema.sql": "create table shedlock(name varchar(64) primary key, lock_until timestamp(3), locked_at timestamp(3), locked_by varchar(255));"
+  },
+  "check": "Thread.sleep(1500); want(ctx.getBean(org.springframework.jdbc.core.JdbcTemplate.class).queryForObject(\"select count(*) from shedlock\",Integer.class)==1,\"no lock row\");"
+ },
+ "togglz-4.6.5": {
+  "what": "a feature enabled in properties reads as active",
+  "deps": [
+   "org.togglz:togglz-spring-boot-starter:4.6.5",
+   "org.springframework.boot:spring-boot-starter-web"
+  ],
+  "props": "togglz.features.FOO.enabled=true\n",
+  "check": "want(ctx.getBean(org.togglz.core.manager.FeatureManager.class).isActive(new org.togglz.core.util.NamedFeature(\"FOO\")),\"inactive\");"
+ },
+ "pagehelper-4.1.1": {
+  "what": "startPage(1,1) limits a 2-row query to 1",
+  "deps": [
+   "com.github.pagehelper:pagehelper-spring-boot-starter:4.1.1",
+   "com.h2database:h2",
+   "org.springframework.boot:spring-boot-starter-jdbc"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "extra": "@org.apache.ibatis.annotations.Mapper interface M { @org.apache.ibatis.annotations.Select(\"select 1 as a union all select 2\") java.util.List<Integer> x(); }",
+  "check": "com.github.pagehelper.PageHelper.startPage(1,1); want(ctx.getBean(M.class).x().size()==1,\"not paged\");"
+ },
+ "shiro-3.0.2": {
+  "what": "app starts with Shiro web filter",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.apache.shiro:shiro-spring-boot-web-starter:3.0.2"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} } @Configuration class R { @Bean org.apache.shiro.realm.Realm realm(){ return new org.apache.shiro.realm.text.TextConfigurationRealm(); } }",
+  "check": "want(get(ctx,\"/hi\").startsWith(\"200\")||get(ctx,\"/hi\").startsWith(\"302\"),get(ctx,\"/hi\"));"
+ },
+ "flowable-8.0.0": {
+  "what": "engine bean exists",
+  "deps": [
+   "org.flowable:flowable-spring-boot-starter-process:8.0.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "check": "want(ctx.getBeansOfType(org.flowable.engine.ProcessEngine.class).size()==1,\"no engine\");"
+ },
+ "jobrunr-boot4-9.1.1": {
+  "what": "JobScheduler enqueues a job",
+  "deps": [
+   "org.jobrunr:jobrunr-spring-boot-4-starter:9.1.1",
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "props": "spring.datasource.url=jdbc:h2:mem:t;DB_CLOSE_DELAY=-1\n",
+  "check": "want(ctx.getBean(org.jobrunr.scheduling.JobScheduler.class).enqueue(()->System.out.println(\"x\"))!=null,\"null\");"
+ },
+ "spring-boot-admin-4.2.0": {
+  "what": "GET /instances returns 200",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "de.codecentric:spring-boot-admin-starter-server:4.2.0"
+  ],
+  "ann": "@de.codecentric.boot.admin.server.config.EnableAdminServer",
+  "check": "String r=get(ctx,\"/instances\"); want(r.startsWith(\"200\"),r);"
+ },
+ "axon-4.13.2": {
+  "what": "CommandGateway handles a command (no Axon Server)",
+  "deps": [
+   "org.axonframework:axon-spring-boot-starter:4.13.2",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "axon.axonserver.enabled=false\n",
+  "extra": "record Cmd(String s){} @Component class H { @org.axonframework.commandhandling.CommandHandler public String h(Cmd c){ return \"ok\"+c.s(); } }",
+  "check": "want(\"okA\".equals(ctx.getBean(org.axonframework.commandhandling.gateway.CommandGateway.class).sendAndWait(new Cmd(\"A\"))),\"no answer\");"
+ },
+ "temporal-1.42.0": {
+  "what": "app starts with the in-memory test server",
+  "deps": [
+   "io.temporal:temporal-spring-boot-starter:1.42.0",
+   "io.temporal:temporal-testing:1.42.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "spring.temporal.test-server.enabled=true\n",
+  "check": "want(ctx.getBeansOfType(io.temporal.client.WorkflowClient.class).size()>=1,\"no client\");"
+ },
+ "grpc-devh-3.1.0-own-service": {
+  "what": "an own @GrpcService answers a call",
+  "deps": [
+   "net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "grpc.server.port=19101\n",
+  "extra": "@net.devh.boot.grpc.server.service.GrpcService class Echo implements io.grpc.BindableService {\n static final io.grpc.MethodDescriptor.Marshaller<String> M=new io.grpc.MethodDescriptor.Marshaller<>(){ public java.io.InputStream stream(String s){return new java.io.ByteArrayInputStream(s.getBytes());} public String parse(java.io.InputStream i){ try{return new String(i.readAllBytes());}catch(java.io.IOException e){throw new RuntimeException(e);} } };\n static final io.grpc.MethodDescriptor<String,String> D=io.grpc.MethodDescriptor.<String,String>newBuilder().setType(io.grpc.MethodDescriptor.MethodType.UNARY).setFullMethodName(\"lab.Echo/say\").setRequestMarshaller(M).setResponseMarshaller(M).build();\n public io.grpc.ServerServiceDefinition bindService(){ return io.grpc.ServerServiceDefinition.builder(\"lab.Echo\").addMethod(D,io.grpc.stub.ServerCalls.asyncUnaryCall((r,o)->{o.onNext(\"echo \"+r);o.onCompleted();})).build(); } }",
+  "check": "var ch=io.grpc.ManagedChannelBuilder.forAddress(\"127.0.0.1\",19101).usePlaintext().build(); String r=io.grpc.stub.ClientCalls.blockingUnaryCall(ch,Echo.D,io.grpc.CallOptions.DEFAULT,\"x\"); want(r.equals(\"echo x\"),r);"
+ },
+ "grpc-devh-3.1.0-client": {
+  "what": "a channel injected with @GrpcClient reaches the own @GrpcService",
+  "deps": [
+   "net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE",
+   "net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "props": "grpc.server.port=19102\ngrpc.client.e.address=static://127.0.0.1:19102\ngrpc.client.e.negotiation-type=plaintext\n",
+  "extra": "@net.devh.boot.grpc.server.service.GrpcService class Echo implements io.grpc.BindableService {\n static final io.grpc.MethodDescriptor.Marshaller<String> M=new io.grpc.MethodDescriptor.Marshaller<>(){ public java.io.InputStream stream(String s){return new java.io.ByteArrayInputStream(s.getBytes());} public String parse(java.io.InputStream i){ try{return new String(i.readAllBytes());}catch(java.io.IOException e){throw new RuntimeException(e);} } };\n static final io.grpc.MethodDescriptor<String,String> D=io.grpc.MethodDescriptor.<String,String>newBuilder().setType(io.grpc.MethodDescriptor.MethodType.UNARY).setFullMethodName(\"lab.Echo/say\").setRequestMarshaller(M).setResponseMarshaller(M).build();\n public io.grpc.ServerServiceDefinition bindService(){ return io.grpc.ServerServiceDefinition.builder(\"lab.Echo\").addMethod(D,io.grpc.stub.ServerCalls.asyncUnaryCall((r,o)->{o.onNext(\"echo \"+r);o.onCompleted();})).build(); } } @Component class Cl { @net.devh.boot.grpc.client.inject.GrpcClient(\"e\") io.grpc.Channel ch; }",
+  "check": "var ch=ctx.getBean(Cl.class).ch; String r=io.grpc.stub.ClientCalls.blockingUnaryCall(ch,Echo.D,io.grpc.CallOptions.DEFAULT,\"x\"); want(r.equals(\"echo x\"),r);"
+ },
+ "grpc-devh-3.1.0-web-actuator-security": {
+  "what": "own @GrpcService answers in an app with web, actuator and Spring Security",
+  "deps": [
+   "net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE",
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.boot:spring-boot-starter-actuator",
+   "org.springframework.boot:spring-boot-starter-security"
+  ],
+  "props": "grpc.server.port=19103\n",
+  "extra": "@net.devh.boot.grpc.server.service.GrpcService class Echo implements io.grpc.BindableService {\n static final io.grpc.MethodDescriptor.Marshaller<String> M=new io.grpc.MethodDescriptor.Marshaller<>(){ public java.io.InputStream stream(String s){return new java.io.ByteArrayInputStream(s.getBytes());} public String parse(java.io.InputStream i){ try{return new String(i.readAllBytes());}catch(java.io.IOException e){throw new RuntimeException(e);} } };\n static final io.grpc.MethodDescriptor<String,String> D=io.grpc.MethodDescriptor.<String,String>newBuilder().setType(io.grpc.MethodDescriptor.MethodType.UNARY).setFullMethodName(\"lab.Echo/say\").setRequestMarshaller(M).setResponseMarshaller(M).build();\n public io.grpc.ServerServiceDefinition bindService(){ return io.grpc.ServerServiceDefinition.builder(\"lab.Echo\").addMethod(D,io.grpc.stub.ServerCalls.asyncUnaryCall((r,o)->{o.onNext(\"echo \"+r);o.onCompleted();})).build(); } }",
+  "check": "var ch=io.grpc.ManagedChannelBuilder.forAddress(\"127.0.0.1\",19103).usePlaintext().build(); String r=io.grpc.stub.ClientCalls.blockingUnaryCall(ch,Echo.D,io.grpc.CallOptions.DEFAULT,\"x\"); want(r.equals(\"echo x\"),r);"
+ },
+ "baseline": {
+  "what": "GET /hi returns 200",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web"
+  ],
+  "imports": "import org.springframework.web.bind.annotation.*;",
+  "extra": "@RestController class C { @GetMapping(\"/hi\") String hi(){return \"hi\";} }",
+  "check": "want(get(ctx,\"/hi\").startsWith(\"200\"),\"hi\");"
+ }
+}

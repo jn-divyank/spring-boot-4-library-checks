@@ -1,0 +1,804 @@
+{
+ "camunda7-engine": {
+  "case": "camunda7-engine",
+  "boot": "4.2.1",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-engine-with-jpa": {
+  "case": "camunda7-engine-with-jpa",
+  "boot": "4.2.1",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter:7.24.0",
+   "org.springframework.boot:spring-boot-starter-data-jpa",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor (app also uses Spring Data JPA)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-webapp": {
+  "case": "camunda7-webapp",
+  "boot": "4.2.1",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-webapp:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed; the web app start page and the web app's own API answer",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-rest": {
+  "case": "camunda7-rest",
+  "boot": "4.2.1",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-rest:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor and GET /engine-rest/engine returns 200",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: org.springframework.boot.autoconfigure.web.servlet.JerseyApplicationPath"
+ },
+ "camunda7-rest-workaround": {
+  "case": "camunda7-rest-workaround",
+  "boot": "4.2.1",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-rest:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor and GET /engine-rest/engine returns 200, with the broken auto-configuration excluded and its resource config registered by hand; a process is also started over REST with a variable",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "problem-spring-web-module-bean": {
+  "case": "problem-spring-web-module-bean",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1",
+   "org.zalando:jackson-datatype-problem:0.27.1",
+   "com.fasterxml.jackson.core:jackson-databind"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals), with the documented ProblemModule bean registered",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: leaks internals: 409 {\"cause\":null,\"detail\":\"dup\",\"instance\":null,\"localizedMessage\":\"Conflict: dup\",\"message\":\"Conflict: dup\",\"parameters\":{},\"stackTrace\":[{\"classLoaderName\":\"app\",\"className\":\"org.zalando.problem.ProblemBuilder\",\"fileName\":\"ProblemBuilder.java\",\"lineNumber\":83,\"methodName\":\"build\",\"moduleName\":nul"
+ },
+ "problem-spring-web-no-module": {
+  "case": "problem-spring-web-no-module",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals)",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: leaks internals: 409 {\"cause\":null,\"detail\":\"dup\",\"instance\":null,\"localizedMessage\":\"Conflict: dup\",\"message\":\"Conflict: dup\",\"parameters\":{},\"stackTrace\":[{\"classLoaderName\":\"app\",\"className\":\"org.zalando.problem.ProblemBuilder\",\"fileName\":\"ProblemBuilder.java\",\"lineNumber\":83,\"methodName\":\"build\",\"moduleName\":nul"
+ },
+ "problem-spring-web-starter-only": {
+  "case": "problem-spring-web-starter-only",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web-starter:0.29.1"
+  ],
+  "boms": [],
+  "checked": "the starter alone: app starts, exception becomes problem+json",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: 500 {\"timestamp\":1798648135033,\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/x\"}"
+ },
+ "problem-spring-web-serializer": {
+  "case": "problem-spring-web-serializer",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals), with a small Jackson 3 serializer; status is a number and custom fields survive",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "problem-spring-web-jackson2": {
+  "case": "problem-spring-web-jackson2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1",
+   "org.zalando:jackson-datatype-problem:0.27.1",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "jasypt-3.0.5": {
+  "case": "jasypt-3.0.5",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "jasypt-4.0.4": {
+  "case": "jasypt-4.0.4",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:4.0.4",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: org.springframework.boot.env.EnvironmentPostProcessor"
+ },
+ "jasypt-6.2.1": {
+  "case": "jasypt-6.2.1",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:6.2.1",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "javax.crypto.BadPaddingException: Given final block not properly padded. Such issues can arise if a bad key is used during decryption."
+ },
+ "jasypt-6.2.1-old-iterations": {
+  "case": "jasypt-6.2.1-old-iterations",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:6.2.1",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties (iterations set to the 3.x default)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "jasypt-7.0.0": {
+  "case": "jasypt-7.0.0",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:7.0.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "com.ulisesbocchio.jasyptspringboot.crypto.EncryptionException: AES-GCM decryption failed: the value is not in the password mode format written since version 6.0. If it is a legacy PBE value from 6.x or earlier under jasypt.encryptor.password, set jasypt.encryptor.algorithm=PBEWITHHMACSHA512ANDAES_256 or jasypt.encryptor.password-gcm-dual-read=true (or run 'jasypt upgrade'). If it was encrypted with jasypt.encryptor.gcm-secret-key-password before version 6.0, enable legacy decryption (jasypt.encryptor.gcm-legacy-decryption=true or SimpleGCMConfig.setLegacyDecryption(true)) to keep reading it, o"
+ },
+ "jasypt-7.0.0-old-settings": {
+  "case": "jasypt-7.0.0-old-settings",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:7.0.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a value encrypted by 3.0.5 with default settings arrives decrypted in @Value and @ConfigurationProperties (algorithm and iterations set to the 3.x defaults)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "jasypt-make-3x-value": {
+  "case": "jasypt-make-3x-value",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "helper: prints a value encrypted by 3.0.5 with default settings",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "flyway-core-only": {
+  "case": "flyway-core-only",
+  "boot": "4.2.1",
+  "deps": [
+   "org.flywaydb:flyway-core",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "V1 migration creates a table",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: table not created: migration did not run"
+ },
+ "flyway-starter": {
+  "case": "flyway-starter",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-flyway",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "V1 migration creates a table",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "liquibase-core-only": {
+  "case": "liquibase-core-only",
+  "boot": "4.2.1",
+  "deps": [
+   "org.liquibase:liquibase-core",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "changeset creates a table",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: table not created: migration did not run"
+ },
+ "liquibase-starter": {
+  "case": "liquibase-starter",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-liquibase",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "changeset creates a table",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "resilience4j-boot4-with-aspectj": {
+  "case": "resilience4j-boot4-with-aspectj",
+  "boot": "4.2.1",
+  "deps": [
+   "io.github.resilience4j:resilience4j-spring-boot4:2.4.0",
+   "org.springframework.boot:spring-boot-starter-aspectj"
+  ],
+  "boms": [],
+  "checked": "@CircuitBreaker fallback is called",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "resilience4j-boot4-no-aspectj": {
+  "case": "resilience4j-boot4-no-aspectj",
+  "boot": "4.2.1",
+  "deps": [
+   "io.github.resilience4j:resilience4j-spring-boot4:2.4.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "same, without the AspectJ starter",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.RuntimeException: boom"
+ },
+ "resilience4j-boot3": {
+  "case": "resilience4j-boot3",
+  "boot": "4.2.1",
+  "deps": [
+   "io.github.resilience4j:resilience4j-spring-boot3:2.4.0",
+   "org.aspectj:aspectjweaver",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "same, with the Boot 3 module",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "io.github.resilience4j.springboot3.verifier.autoconfigure.SpringBoot3Verifier$IncompatibleSpringBootVersionException: Module 'io.github.resilience4j:resilience4j-spring-boot3' is only compatible with Spring Boot 3.x"
+ },
+ "p6spy-starter-1.12.1": {
+  "case": "p6spy-starter-1.12.1",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.12.1",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "the DataSource is wrapped by P6Spy",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: HikariDataSource (null)class com.zaxxer.hikari.HikariDataSource"
+ },
+ "p6spy-starter-2.1.0": {
+  "case": "p6spy-starter-2.1.0",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.gavlyukovskiy:p6spy-spring-boot-starter:2.1.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "the DataSource is wrapped by P6Spy",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "mybatis-3.0.5": {
+  "case": "mybatis-3.0.5",
+  "boot": "4.2.1",
+  "deps": [
+   "org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "mapper query returns 42",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'lab.M' available"
+ },
+ "mybatis-4.0.1": {
+  "case": "mybatis-4.0.1",
+  "boot": "4.2.1",
+  "deps": [
+   "org.mybatis.spring.boot:mybatis-spring-boot-starter:4.0.1",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "mapper query returns 42",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "mybatis-4.1.0": {
+  "case": "mybatis-4.1.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.mybatis.spring.boot:mybatis-spring-boot-starter:4.1.0",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "mapper query returns 42",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "mybatis-plus-boot3-3.5.19": {
+  "case": "mybatis-plus-boot3-3.5.19",
+  "boot": "4.2.1",
+  "deps": [
+   "com.baomidou:mybatis-plus-spring-boot3-starter:3.5.19",
+   "com.h2database:h2",
+   "org.springframework.boot:spring-boot-starter-jdbc"
+  ],
+  "boms": [],
+  "checked": "mapper query returns 42",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'lab.M' available"
+ },
+ "mybatis-plus-boot4-3.5.19": {
+  "case": "mybatis-plus-boot4-3.5.19",
+  "boot": "4.2.1",
+  "deps": [
+   "com.baomidou:mybatis-plus-spring-boot4-starter:3.5.19",
+   "com.h2database:h2",
+   "org.springframework.boot:spring-boot-starter-jdbc"
+  ],
+  "boms": [],
+  "checked": "mapper query returns 42",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "springdoc-2.8.17": {
+  "case": "springdoc-2.8.17",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17"
+  ],
+  "boms": [],
+  "checked": "GET /v3/api-docs returns 200 and lists /hi",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+ },
+ "springdoc-3.3.1": {
+  "case": "springdoc-3.3.1",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1"
+  ],
+  "boms": [],
+  "checked": "GET /v3/api-docs returns 200 and lists /hi",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "logbook-3.12.2": {
+  "case": "logbook-3.12.2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:logbook-spring-boot-starter:3.12.2"
+  ],
+  "boms": [],
+  "checked": "app starts and a logged request returns 200",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'com.fasterxml.jackson.databind.ObjectMapper' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}"
+ },
+ "logbook-3.12.2-plus-jackson2": {
+  "case": "logbook-3.12.2-plus-jackson2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:logbook-spring-boot-starter:3.12.2",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "boms": [],
+  "checked": "app starts and a logged request returns 200",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "logbook-4.2.0": {
+  "case": "logbook-4.2.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:logbook-spring-boot-starter:4.2.0"
+  ],
+  "boms": [],
+  "checked": "app starts and a logged request returns 200",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "druid-boot3-1.2.28": {
+  "case": "druid-boot3-1.2.28",
+  "boot": "4.2.1",
+  "deps": [
+   "com.alibaba:druid-spring-boot-3-starter:1.2.28",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "DruidDataSource is used and a query works",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: org.springframework.boot.autoconfigure.jdbc.DataSourceProperties"
+ },
+ "druid-boot4-1.2.28": {
+  "case": "druid-boot4-1.2.28",
+  "boot": "4.2.1",
+  "deps": [
+   "com.alibaba:druid-spring-boot-4-starter:1.2.28",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "DruidDataSource is used and a query works",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "sa-token-boot3-1.46.0": {
+  "case": "sa-token-boot3-1.46.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "cn.dev33:sa-token-spring-boot3-starter:1.46.0"
+  ],
+  "boms": [],
+  "checked": "login inside a request sets a token",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: com.fasterxml.jackson.databind.JsonSerializer"
+ },
+ "sa-token-boot4-1.46.0": {
+  "case": "sa-token-boot4-1.46.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "cn.dev33:sa-token-spring-boot4-starter:1.46.0"
+  ],
+  "boms": [],
+  "checked": "login inside a request sets a token",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "knife4j-jakarta-5.0.0": {
+  "case": "knife4j-jakarta-5.0.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.github.xiaoymin:knife4j-openapi3-jakarta-spring-boot-starter:5.0.0"
+  ],
+  "boms": [],
+  "checked": "GET /v3/api-docs returns 200 and lists /hi",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties"
+ },
+ "knife4j-boot4-5.0.0": {
+  "case": "knife4j-boot4-5.0.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.github.xiaoymin:knife4j-openapi3-boot4-spring-boot-starter:5.0.0"
+  ],
+  "boms": [],
+  "checked": "GET /v3/api-docs returns 200 and lists /hi",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "spring-cloud-2025.1.2": {
+  "case": "spring-cloud-2025.1.2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.cloud:spring-cloud-starter-openfeign"
+  ],
+  "boms": [
+   "org.springframework.cloud:spring-cloud-dependencies:2025.1.2"
+  ],
+  "checked": "app starts with the older release train",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "org.springframework.cloud.configuration.CompatibilityNotMetException: Spring Cloud/ Spring Boot version compatibility checks have failed: [[VerificationResult@39ffda4a description = 'Spring Boot [4.2.1] is not compatible with this Spring Cloud release train', action = 'Change Spring Boot version to one of the following versions [4.0.x, 4.1.x] . You can find the latest Spring Boot versions here [https://spring.io/projects/spring-boot#learn].  If you want to learn more about the Spring Cloud Release train compatibility, you can visit this page [https://spring.io/projects/spring-cloud#overview] a"
+ },
+ "spring-cloud-2026.0.1": {
+  "case": "spring-cloud-2026.0.1",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.cloud:spring-cloud-starter-openfeign"
+  ],
+  "boms": [
+   "org.springframework.cloud:spring-cloud-dependencies:2026.0.1"
+  ],
+  "checked": "a Feign client calls a local endpoint",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "graphql-kickstart-15.1.0": {
+  "case": "graphql-kickstart-15.1.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.graphql-java-kickstart:graphql-spring-boot-starter:15.1.0"
+  ],
+  "boms": [],
+  "checked": "GraphQL query over HTTP returns data",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'com.fasterxml.jackson.databind.ObjectMapper' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}"
+ },
+ "graphql-kickstart-15.1.0-plus-jackson2": {
+  "case": "graphql-kickstart-15.1.0-plus-jackson2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "com.graphql-java-kickstart:graphql-spring-boot-starter:15.1.0",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "boms": [],
+  "checked": "GraphQL query over HTTP returns data",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.NoSuchMethodError: 'graphql.language.Document graphql.parser.Parser.parseDocument(java.lang.String, graphql.parser.ParserOptions)'"
+ },
+ "shedlock-7.13.0": {
+  "case": "shedlock-7.13.0",
+  "boot": "4.2.1",
+  "deps": [
+   "net.javacrumbs.shedlock:shedlock-spring:7.13.0",
+   "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.13.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "@SchedulerLock writes a row in the lock table",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "togglz-4.6.5": {
+  "case": "togglz-4.6.5",
+  "boot": "4.2.1",
+  "deps": [
+   "org.togglz:togglz-spring-boot-starter:4.6.5",
+   "org.springframework.boot:spring-boot-starter-web"
+  ],
+  "boms": [],
+  "checked": "a feature enabled in properties reads as active",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "pagehelper-4.1.1": {
+  "case": "pagehelper-4.1.1",
+  "boot": "4.2.1",
+  "deps": [
+   "com.github.pagehelper:pagehelper-spring-boot-starter:4.1.1",
+   "com.h2database:h2",
+   "org.springframework.boot:spring-boot-starter-jdbc"
+  ],
+  "boms": [],
+  "checked": "startPage(1,1) limits a 2-row query to 1",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "shiro-3.0.2": {
+  "case": "shiro-3.0.2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.apache.shiro:shiro-spring-boot-web-starter:3.0.2"
+  ],
+  "boms": [],
+  "checked": "app starts with Shiro web filter",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "flowable-8.0.0": {
+  "case": "flowable-8.0.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.flowable:flowable-spring-boot-starter-process:8.0.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "engine bean exists",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "jobrunr-boot4-9.1.1": {
+  "case": "jobrunr-boot4-9.1.1",
+  "boot": "4.2.1",
+  "deps": [
+   "org.jobrunr:jobrunr-spring-boot-4-starter:9.1.1",
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "JobScheduler enqueues a job",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "spring-boot-admin-4.2.0": {
+  "case": "spring-boot-admin-4.2.0",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "de.codecentric:spring-boot-admin-starter-server:4.2.0"
+  ],
+  "boms": [],
+  "checked": "GET /instances returns 200",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "axon-4.13.2": {
+  "case": "axon-4.13.2",
+  "boot": "4.2.1",
+  "deps": [
+   "org.axonframework:axon-spring-boot-starter:4.13.2",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "CommandGateway handles a command (no Axon Server)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "temporal-1.42.0": {
+  "case": "temporal-1.42.0",
+  "boot": "4.2.1",
+  "deps": [
+   "io.temporal:temporal-spring-boot-starter:1.42.0",
+   "io.temporal:temporal-testing:1.42.0",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "app starts with the in-memory test server",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "grpc-devh-3.1.0-own-service": {
+  "case": "grpc-devh-3.1.0-own-service",
+  "boot": "4.2.1",
+  "deps": [
+   "net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "an own @GrpcService answers a call",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "grpc-devh-3.1.0-client": {
+  "case": "grpc-devh-3.1.0-client",
+  "boot": "4.2.1",
+  "deps": [
+   "net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE",
+   "net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE",
+   "org.springframework.boot:spring-boot-starter"
+  ],
+  "boms": [],
+  "checked": "a channel injected with @GrpcClient reaches the own @GrpcService",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "grpc-devh-3.1.0-web-actuator-security": {
+  "case": "grpc-devh-3.1.0-web-actuator-security",
+  "boot": "4.2.1",
+  "deps": [
+   "net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE",
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.springframework.boot:spring-boot-starter-actuator",
+   "org.springframework.boot:spring-boot-starter-security"
+  ],
+  "boms": [],
+  "checked": "own @GrpcService answers in an app with web, actuator and Spring Security",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "baseline": {
+  "case": "baseline",
+  "boot": "4.2.1",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web"
+  ],
+  "boms": [],
+  "checked": "GET /hi returns 200",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ }
+}

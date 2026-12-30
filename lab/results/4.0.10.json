@@ -1,0 +1,153 @@
+{
+ "baseline": {
+  "case": "baseline",
+  "boot": "4.0.10",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web"
+  ],
+  "boms": [],
+  "checked": "GET /hi returns 200",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-engine": {
+  "case": "camunda7-engine",
+  "boot": "4.0.10",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-engine-with-jpa": {
+  "case": "camunda7-engine-with-jpa",
+  "boot": "4.0.10",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter:7.24.0",
+   "org.springframework.boot:spring-boot-starter-data-jpa",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor (app also uses Spring Data JPA)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-webapp": {
+  "case": "camunda7-webapp",
+  "boot": "4.0.10",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-webapp:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed; the web app start page and the web app's own API answer",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "camunda7-rest": {
+  "case": "camunda7-rest",
+  "boot": "4.0.10",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-rest:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor and GET /engine-rest/engine returns 200",
+  "date": "2026-12-30",
+  "result": "STARTFAIL",
+  "error": "java.lang.ClassNotFoundException: org.springframework.boot.autoconfigure.web.servlet.JerseyApplicationPath"
+ },
+ "camunda7-rest-workaround": {
+  "case": "camunda7-rest-workaround",
+  "boot": "4.0.10",
+  "deps": [
+   "org.camunda.bpm.springboot:camunda-bpm-spring-boot-starter-rest:7.24.0",
+   "org.springframework.boot:spring-boot-starter-jdbc",
+   "com.h2database:h2"
+  ],
+  "boms": [],
+  "checked": "an async service task is executed by the job executor and GET /engine-rest/engine returns 200, with the broken auto-configuration excluded and its resource config registered by hand; a process is also started over REST with a variable",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "problem-spring-web-module-bean": {
+  "case": "problem-spring-web-module-bean",
+  "boot": "4.0.10",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1",
+   "org.zalando:jackson-datatype-problem:0.27.1",
+   "com.fasterxml.jackson.core:jackson-databind"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals), with the documented ProblemModule bean registered",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: leaks internals: 409 {\"cause\":null,\"detail\":\"dup\",\"instance\":null,\"localizedMessage\":\"Conflict: dup\",\"message\":\"Conflict: dup\",\"parameters\":{},\"stackTrace\":[{\"classLoaderName\":\"app\",\"className\":\"org.zalando.problem.ProblemBuilder\",\"fileName\":\"ProblemBuilder.java\",\"lineNumber\":83,\"methodName\":\"build\",\"moduleName\":nul"
+ },
+ "problem-spring-web-no-module": {
+  "case": "problem-spring-web-no-module",
+  "boot": "4.0.10",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals)",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: leaks internals: 409 {\"cause\":null,\"detail\":\"dup\",\"instance\":null,\"localizedMessage\":\"Conflict: dup\",\"message\":\"Conflict: dup\",\"parameters\":{},\"stackTrace\":[{\"classLoaderName\":\"app\",\"className\":\"org.zalando.problem.ProblemBuilder\",\"fileName\":\"ProblemBuilder.java\",\"lineNumber\":83,\"methodName\":\"build\",\"moduleName\":nul"
+ },
+ "problem-spring-web-starter-only": {
+  "case": "problem-spring-web-starter-only",
+  "boot": "4.0.10",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web-starter:0.29.1"
+  ],
+  "boms": [],
+  "checked": "the starter alone: app starts, exception becomes problem+json",
+  "date": "2026-12-30",
+  "result": "CHECKFAIL",
+  "error": "java.lang.IllegalStateException: CHECK: 500 {\"timestamp\":1798648424307,\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/x\"}"
+ },
+ "problem-spring-web-serializer": {
+  "case": "problem-spring-web-serializer",
+  "boot": "4.0.10",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals), with a small Jackson 3 serializer; status is a number and custom fields survive",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ },
+ "problem-spring-web-jackson2": {
+  "case": "problem-spring-web-jackson2",
+  "boot": "4.0.10",
+  "deps": [
+   "org.springframework.boot:spring-boot-starter-web",
+   "org.zalando:problem-spring-web:0.29.1",
+   "org.zalando:jackson-datatype-problem:0.27.1",
+   "org.springframework.boot:spring-boot-jackson2"
+  ],
+  "boms": [],
+  "checked": "a thrown Problem gives 409 with only title, status, detail (no stack trace or internals)",
+  "date": "2026-12-30",
+  "result": "PASS",
+  "error": ""
+ }
+}
